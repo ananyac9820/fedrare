@@ -335,11 +335,13 @@ def admin_overview():
             "ORDER BY role, id").fetchall()]
         preds = len(store.recent_predictions(conn, None, 1000))
         subs = len(store.hospital_submissions(conn))
+        n_rounds = conn.execute("SELECT COUNT(*) AS n FROM rounds").fetchone()["n"]
     return jsonify({
         "hospitals": hospitals, "users": users,
         "rounds": [{"round": r["round_no"], "rule": r["rule"], "created_at": r["created_at"],
                     "metrics": json.loads(r["metrics"])} for r in rounds_],
-        "totals": {"submissions": subs, "diagnoses": preds, "hospitals": len(hospitals)},
+        "totals": {"submissions": subs, "diagnoses": preds, "hospitals": len(hospitals),
+                   "rounds": n_rounds},
     })
 
 

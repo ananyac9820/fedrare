@@ -69,7 +69,7 @@ function Overview({ status, refresh }: Props) {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Hospitals contributing" value={`${withData.length} of ${data.hospitals.length}`} accent={C.accent} />
         <Stat label="Batches submitted" value={`${data.totals.submissions}`} delay={0.05} />
-        <Stat label="Rounds run" value={`${data.rounds.length}`} delay={0.1} />
+        <Stat label="Rounds run" value={`${data.totals.rounds}`} delay={0.1} />
         <Stat label="Diagnoses made" value={`${data.totals.diagnoses}`} delay={0.15} />
       </div>
 
@@ -291,6 +291,26 @@ function TrustMatrix() {
                 </tr>
               ))}
             </tbody>
+            <tfoot>
+              <tr className="text-[12px] uppercase tracking-[0.1em]" style={{ color: C.faint }}>
+                <td className="sticky left-0 px-5 py-4" style={{ background: C.panel, fontFamily: MONO }}>
+                  Holders
+                </td>
+                {data.classes.map((c) => {
+                  const n = data.rows.filter((r) => (r.declared[c] ?? 0) >= 20).length;
+                  return (
+                    <td
+                      key={c}
+                      className="px-3 py-4 text-center tabular-nums"
+                      style={{ color: n >= 2 ? C.text : C.faint, fontFamily: MONO }}
+                      title={`${n} hospital${n === 1 ? "" : "s"} holds 20+ cases of ${c}`}
+                    >
+                      {n}
+                    </td>
+                  );
+                })}
+              </tr>
+            </tfoot>
           </table>
         </div>
       </Panel>
@@ -299,15 +319,25 @@ function TrustMatrix() {
         <Panel className="p-7">
           <p className="max-w-2xl text-[16px] leading-[1.7]" style={{ color: C.muted }}>
             Each cell is one hospital&apos;s trust on one disease, at round {data.round}. Hover a cell
-            to see how many cases that hospital declared. A hospital earns trust on a disease only
-            once it holds at least <strong style={{ color: C.text }}>20 cases</strong> of it — the
-            threshold the study fixed in advance — and trust then rises about 0.1 a round and halves
-            when a hospital contradicts its own record. Columns marked{" "}
-            <span style={{ color: C.accent }}>*</span> are the rare diagnoses.
+            to see how many cases that hospital declared. Columns marked{" "}
+            <span style={{ color: C.accent }}>*</span> are the rare diagnoses, and the bottom row
+            counts the <strong style={{ color: C.text }}>holders</strong> of each — the hospitals
+            with at least 20 cases of it, the threshold the study fixed in advance. Only holders can
+            move at all.
+          </p>
+          <p className="mt-4 max-w-2xl text-[16px] leading-[1.7]" style={{ color: C.muted }}>
+            A holder gains 0.1 when its update agrees, and loses half its trust when it does not.
+            Agreement is a blend of two checks, and how many holders there are decides which one
+            counts: with several holders the hospital is judged mostly against{" "}
+            <em>the others</em>, and with one or two it is judged mostly against{" "}
+            <em>its own locked history</em>.
           </p>
           <p className="mt-4 max-w-2xl text-[14px] leading-[1.65]" style={{ color: C.faint }}>
-            Zeros everywhere usually mean the hospitals have not yet uploaded 20 cases of any one
-            disease. That is the mechanism behaving correctly, not a fault.
+            That is why this matrix is mostly near zero with a few hot cells, and it is the
+            project&apos;s own finding rather than a fault. Where a disease has many holders, real
+            hospitals disagree enough that trust never accumulates. Where it has one or two, the
+            peer check nearly vanishes and a hospital can climb by agreeing with itself — which is
+            exactly the weakness the attestation proposal exists to address.
           </p>
         </Panel>
 

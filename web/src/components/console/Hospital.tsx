@@ -517,10 +517,16 @@ function Standing({ user, status }: Props) {
           ))}
         </div>
         <p className="mt-7 max-w-2xl border-t pt-5 text-[14px] leading-[1.65]" style={{ borderColor: C.line, color: C.muted }}>
-          Trust starts at zero and rises slowly — about ten honest rounds to reach full — and falls
-          fast when a hospital contradicts its own record. It only applies to a disease once you hold
-          at least <strong style={{ color: C.text }}>20 cases</strong> of it, the threshold the study
-          fixed in advance.
+          Trust only applies to a disease once you hold at least{" "}
+          <strong style={{ color: C.text }}>20 cases</strong> of it, the threshold the study fixed in
+          advance. From there it rises 0.1 in a round where your update agrees — with the other
+          hospitals that hold the disease, and with your own locked record — and halves in a round
+          where it does not. Ten agreeing rounds reach full; two disagreeing ones undo most of it.
+        </p>
+        <p className="mt-3 max-w-2xl text-[14px] leading-[1.65]" style={{ color: C.faint }}>
+          A row sitting at zero is not necessarily a fault. On a disease many hospitals hold, you are
+          judged mostly against them, and real hospitals disagree enough that trust often never
+          accumulates at all.
         </p>
       </Panel>
     </div>

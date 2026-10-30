@@ -168,7 +168,7 @@ export const api = {
       hospitals: { id: number; name: string; n_submissions: number; n_images: number }[];
       users: { id: number; username: string; role: Role; display_name: string; hospital_id: number | null }[];
       rounds: { round: number; rule: string; created_at: string; metrics: Metrics }[];
-      totals: { submissions: number; diagnoses: number; hospitals: number };
+      totals: { submissions: number; diagnoses: number; hospitals: number; rounds: number };
     }>("/api/admin/overview"),
 
   adminTrust: () =>
