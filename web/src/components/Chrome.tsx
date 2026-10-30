@@ -26,7 +26,7 @@ export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  // The console is a different product with its own dark chrome; the research site's
+  // The console is a different product with its own type system and chrome; the research site's
   // header and footer stay out of it entirely.
   if (pathname.startsWith("/console")) return null;
 

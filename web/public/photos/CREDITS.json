@@ -1,0 +1,58 @@
+[
+  {
+    "file": "photos/brain.webp",
+    "title": "Human brain, sagittal section 1.jpg",
+    "author": "Themium",
+    "licence": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHuman_brain%2C_sagittal_section_1.jpg"
+  },
+  {
+    "file": "photos/dna.webp",
+    "title": "DNA Helix CPK.jpg",
+    "author": "Ude",
+    "licence": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADNA_Helix_CPK.jpg"
+  },
+  {
+    "file": "photos/neurons.webp",
+    "title": "A Star of Neurons, Uma Estrela de Neurónios.jpg",
+    "author": "Madalena Simões-Abade",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AA_Star_of_Neurons%2C_Uma_Estrela_de_Neur%C3%B3nios.jpg"
+  },
+  {
+    "file": "photos/dermoscopy.webp",
+    "title": "Nevus melanocítico intradérmico (RPS 09-12-2019) imagen dermatoscópica.jpg",
+    "author": "Raimundo Pastor",
+    "licence": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ANevus_melanoc%C3%ADtico_intrad%C3%A9rmico_%28RPS_09-12-2019%29_imagen_dermatosc%C3%B3pica.jpg"
+  },
+  {
+    "file": "photos/dermatoscope.webp",
+    "title": "Dermatoscopio ottico a Contatto.jpg",
+    "author": "Marcobiomed",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADermatoscopio_ottico_a_Contatto.jpg"
+  },
+  {
+    "file": "photos/servers.webp",
+    "title": "NOIRLab HQ Server Racks (6V6A0402-CC).jpg",
+    "author": "NOIRLab/NSF/AURA/T. Slovinský",
+    "licence": "CC BY 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ANOIRLab_HQ_Server_Racks_%286V6A0402-CC%29.jpg"
+  },
+  {
+    "file": "photos/culture.webp",
+    "title": "Bacterial cell culture on agar plate ( DNA double helix conformation).jpg",
+    "author": "Syed Sajidul Islam",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABacterial_cell_culture_on_agar_plate_%28_DNA_double_helix_conformation%29.jpg"
+  },
+  {
+    "file": "photos/molecular.webp",
+    "title": "Reca-and-dna.tif",
+    "author": "David S. Goodsell",
+    "licence": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AReca-and-dna.tif"
+  }
+]

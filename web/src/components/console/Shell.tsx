@@ -1,131 +1,153 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { useEffect, useRef } from "react";
+import Image from "next/image";
 
-/* The console is deliberately a different world from the research site: that one is paper
-   and daylight and finished findings, this one is a dark instrument panel for a system
-   that is running right now. Colours are declared here rather than in the global theme so
-   nothing in the published site can be disturbed by them. */
+/* Printed-page console: warm paper, hairline rules, photographic plates, no gradients
+   and nothing dark except the photographs themselves. Chrome colours are declared here
+   rather than in the global theme so the published research site is untouched.
+
+   The colours that encode data (meters, the trust heatmap) are taken from a validated
+   categorical/sequential palette and are kept separate from the brand chrome: blue for
+   magnitude, orange only for "this is you", never both for the same quantity. */
 
 export const C = {
-  bg: "#06060a",
-  panel: "rgba(255,255,255,0.025)",
-  line: "rgba(255,255,255,0.09)",
-  lineBright: "rgba(255,255,255,0.18)",
-  text: "#f4f3f7",
-  muted: "#9a98a8",
-  faint: "#5f5d70",
-  violet: "#8b7cf6",
-  cyan: "#4dd8e8",
-  amber: "#f0b254",
-  rose: "#f2667e",
-  green: "#5fd3a0",
+  // surfaces
+  bg: "#faf7f1",
+  panel: "#ffffff",
+  wash: "#f3efe6",
+  line: "#e7e1d6",
+  lineBright: "#cfc7b8",
+  // ink
+  text: "#16191c",
+  muted: "#4b5257",
+  faint: "#7e858a",
+  // brand chrome
+  accent: "#18407a",
+  accentSoft: "#e7edf7",
+  // data encoding
+  data: "#2a78d6",
+  dataSoft: "#cde2fb",
+  dataDeep: "#1c5cab",
+  you: "#eb6834",
+  youDeep: "#b8471d",
+  youSoft: "#fbe6db",
+  // state
+  good: "#1d7348",
+  warn: "#8f5d00",
+  bad: "#ae2330",
+  // aliases kept so every tab keeps compiling against one vocabulary
+  violet: "#1c5cab",
+  cyan: "#0e7a54",
+  amber: "#8f5d00",
+  rose: "#ae2330",
+  green: "#1d7348",
 };
 
-/** Drifting particle field. Cheap, pauses off-screen, still under reduced motion. */
-export function ParticleField({ density = 60 }: { density?: number }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const reduced = useReducedMotion() ?? false;
+/** Sequential blue ramp, light to dark, for the trust heatmap. */
+export const RAMP = ["#edf4fd", "#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"];
 
-  useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let raf = 0;
-    let running = true;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const dots: { x: number; y: number; vx: number; vy: number; r: number; a: number }[] = [];
-
-    const size = () => {
-      const { width, height } = canvas.getBoundingClientRect();
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      return { width, height };
-    };
-    let { width, height } = size();
-
-    for (let i = 0; i < density; i++) {
-      dots.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.18,
-        vy: (Math.random() - 0.5) * 0.18,
-        r: Math.random() * 1.6 + 0.4,
-        a: Math.random() * 0.4 + 0.12,
-      });
-    }
-
-    const draw = () => {
-      ctx.clearRect(0, 0, width, height);
-      for (const d of dots) {
-        if (!reduced) {
-          d.x += d.vx;
-          d.y += d.vy;
-          if (d.x < 0) d.x = width;
-          if (d.x > width) d.x = 0;
-          if (d.y < 0) d.y = height;
-          if (d.y > height) d.y = 0;
-        }
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(190,185,255,${d.a})`;
-        ctx.fill();
-      }
-      // thread nearby dots, which reads as a network rather than confetti
-      for (let i = 0; i < dots.length; i++) {
-        for (let j = i + 1; j < dots.length; j++) {
-          const dx = dots[i].x - dots[j].x;
-          const dy = dots[i].y - dots[j].y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 110) {
-            ctx.beginPath();
-            ctx.moveTo(dots[i].x, dots[i].y);
-            ctx.lineTo(dots[j].x, dots[j].y);
-            ctx.strokeStyle = `rgba(150,145,220,${0.07 * (1 - dist / 110)})`;
-            ctx.lineWidth = 0.6;
-            ctx.stroke();
-          }
-        }
-      }
-      if (running && !reduced) raf = requestAnimationFrame(draw);
-    };
-
-    const onResize = () => {
-      ({ width, height } = size());
-    };
-    window.addEventListener("resize", onResize);
-    draw();
-    return () => {
-      running = false;
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", onResize);
-    };
-  }, [density, reduced]);
-
-  return <canvas ref={ref} aria-hidden className="absolute inset-0 h-full w-full" />;
+export function rampStep(t: number): { fill: string; ink: string } {
+  const i = Math.min(RAMP.length - 1, Math.max(0, Math.round(t * (RAMP.length - 1))));
+  return { fill: RAMP[i], ink: i >= 4 ? "#ffffff" : C.text };
 }
 
-/** The glow washes that give the dark surface depth. */
-export function Ambience() {
+export const DISPLAY = "var(--console-display), ui-sans-serif, system-ui, sans-serif";
+export const MONO = "var(--console-mono), ui-monospace, monospace";
+
+/* --------------------------------------------------------------- photography */
+
+export type PhotoName =
+  | "brain"
+  | "dna"
+  | "neurons"
+  | "dermoscopy"
+  | "dermatoscope"
+  | "servers"
+  | "culture"
+  | "molecular";
+
+/** Credits live beside the files in public/photos/CREDITS.json; this is the short form. */
+export const PHOTO_CREDIT: Record<PhotoName, string> = {
+  brain: "Human brain, sagittal section · Themium · CC0",
+  dna: "DNA helix, space-filling model · Ude · public domain",
+  neurons: "A Star of Neurons · M. Simões-Abade · CC BY-SA 4.0",
+  dermoscopy: "Intradermal melanocytic naevus, dermoscopy · R. Pastor · CC BY 4.0",
+  dermatoscope: "Contact dermatoscope · Marcobiomed · CC BY-SA 4.0",
+  servers: "Server racks · NOIRLab/NSF/AURA/T. Slovinský · CC BY 4.0",
+  culture: "Bacterial culture grown in a double-helix · S. S. Islam · CC BY-SA 4.0",
+  molecular: "RecA and DNA · David S. Goodsell · CC BY-SA 4.0",
+};
+
+/**
+ * A photographic plate. Real photographs, printed on the page the way a journal
+ * prints a figure: hairline frame, caption underneath, credit in small type.
+ */
+export function Plate({
+  name,
+  alt,
+  caption,
+  ratio = "4 / 3",
+  priority = false,
+  className = "",
+  rounded = "rounded-xl",
+}: {
+  name: PhotoName;
+  alt: string;
+  caption?: string;
+  ratio?: string;
+  priority?: boolean;
+  className?: string;
+  rounded?: string;
+}) {
+  const reduced = useReducedMotion() ?? false;
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div
-        className="absolute -left-40 -top-40 h-[32rem] w-[32rem] rounded-full blur-[120px]"
-        style={{ background: "radial-gradient(circle, rgba(139,124,246,0.22), transparent 70%)" }}
-      />
-      <div
-        className="absolute -right-32 top-1/3 h-[28rem] w-[28rem] rounded-full blur-[130px]"
-        style={{ background: "radial-gradient(circle, rgba(77,216,232,0.14), transparent 70%)" }}
-      />
-      <div
-        className="absolute bottom-0 left-1/3 h-[24rem] w-[24rem] rounded-full blur-[140px]"
-        style={{ background: "radial-gradient(circle, rgba(242,102,126,0.10), transparent 70%)" }}
-      />
-    </div>
+    <figure className={className}>
+      <motion.div
+        initial={reduced ? false : { opacity: 0, scale: 1.02 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        className={`relative overflow-hidden border ${rounded}`}
+        style={{ aspectRatio: ratio, borderColor: C.line, background: C.wash }}
+      >
+        <Image
+          src={`/photos/${name}.webp`}
+          alt={alt}
+          fill
+          priority={priority}
+          sizes="(max-width: 768px) 100vw, 40vw"
+          className="object-cover"
+        />
+      </motion.div>
+      {caption && (
+        <figcaption className="mt-3 text-[13px] leading-relaxed" style={{ color: C.muted }}>
+          {caption}
+          <span className="mt-1 block text-[11px]" style={{ color: C.faint, fontFamily: MONO }}>
+            {PHOTO_CREDIT[name]}
+          </span>
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
+/* ------------------------------------------------------------------- chrome */
+
+/** Faint graph-paper ruling, the way the research site does it. No gradients. */
+export function Paper() {
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-0"
+      style={{
+        backgroundImage:
+          "linear-gradient(rgba(22,25,28,0.035) 1px, transparent 1px)," +
+          "linear-gradient(90deg, rgba(22,25,28,0.035) 1px, transparent 1px)",
+        backgroundSize: "36px 36px",
+        maskImage: "linear-gradient(180deg, #000 0, #000 32rem, transparent 42rem)",
+        WebkitMaskImage: "linear-gradient(180deg, #000 0, #000 32rem, transparent 42rem)",
+      }}
+    />
   );
 }
 
@@ -140,15 +162,64 @@ export function Panel({
 }) {
   return (
     <div
-      className={`relative rounded-2xl border backdrop-blur-xl ${className}`}
+      className={`relative rounded-xl border ${className}`}
       style={{
-        borderColor: C.line,
-        background: glow
-          ? "linear-gradient(145deg, rgba(139,124,246,0.10), rgba(255,255,255,0.02))"
-          : C.panel,
+        borderColor: glow ? C.lineBright : C.line,
+        background: glow ? C.wash : C.panel,
+        boxShadow: glow ? "none" : "0 1px 2px rgba(22,25,28,0.04), 0 14px 34px -28px rgba(22,25,28,0.5)",
       }}
     >
       {children}
+    </div>
+  );
+}
+
+/** Small capitalised label above a block. 13px, not the 10px it used to be. */
+export function Eyebrow({ children, colour = C.faint }: { children: React.ReactNode; colour?: string }) {
+  return (
+    <p
+      className="text-[12px] font-medium uppercase tracking-[0.14em]"
+      style={{ color: colour, fontFamily: MONO }}
+    >
+      {children}
+    </p>
+  );
+}
+
+/** Headline for a tab: a rule, a title, and a line of explanation. */
+export function SectionHead({
+  eyebrow,
+  title,
+  body,
+  aside,
+}: {
+  eyebrow: string;
+  title: string;
+  body?: string;
+  aside?: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-6 border-b pb-6" style={{ borderColor: C.line }}>
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        className="max-w-2xl"
+      >
+        <Eyebrow colour={C.accent}>{eyebrow}</Eyebrow>
+        <h2
+          className="mt-3 text-[30px] leading-[1.1] tracking-[-0.02em] sm:text-[38px]"
+          style={{ fontFamily: DISPLAY, fontWeight: 600, color: C.text }}
+        >
+          {title}
+        </h2>
+        {body && (
+          <p className="mt-3 text-[16px] leading-[1.6]" style={{ color: C.muted }}>
+            {body}
+          </p>
+        )}
+      </motion.div>
+      {aside}
     </div>
   );
 }
@@ -168,19 +239,22 @@ export function Stat({
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
     >
-      <Panel className="h-full p-5">
-        <p className="font-mono text-[10px] uppercase tracking-[0.18em]" style={{ color: C.faint }}>
+      <Panel className="h-full p-6">
+        <p className="text-[13px] leading-snug" style={{ color: C.muted }}>
           {label}
         </p>
-        <p className="mt-3 text-3xl font-semibold tabular-nums" style={{ color: accent }}>
+        <p
+          className="mt-3 text-[40px] leading-none tabular-nums"
+          style={{ fontFamily: DISPLAY, fontWeight: 600, color: accent, letterSpacing: "-0.03em" }}
+        >
           {value}
         </p>
         {sub && (
-          <p className="mt-1.5 text-xs leading-relaxed" style={{ color: C.muted }}>
+          <p className="mt-2.5 text-[13px] leading-relaxed" style={{ color: C.faint }}>
             {sub}
           </p>
         )}
@@ -189,12 +263,15 @@ export function Stat({
   );
 }
 
-/** Horizontal bar used for weights, trust and probabilities. */
+/**
+ * One magnitude, drawn as a bar. A single hue: the reference mark is ink, not a
+ * second colour, so nothing here reads as two competing series.
+ */
 export function Meter({
   value,
   reference,
-  colour = C.violet,
-  height = 8,
+  colour = C.data,
+  height = 10,
 }: {
   value: number;
   reference?: number;
@@ -202,23 +279,29 @@ export function Meter({
   height?: number;
 }) {
   const reduced = useReducedMotion() ?? false;
+  const w = Math.min(100, Math.max(0, value * 100));
   return (
     <div
-      className="relative w-full overflow-hidden rounded-full"
-      style={{ height, background: "rgba(255,255,255,0.07)" }}
+      className="relative w-full overflow-hidden rounded-[4px]"
+      style={{ height, background: C.wash, outline: `1px solid ${C.line}`, outlineOffset: -1 }}
     >
       <motion.div
-        className="h-full rounded-full"
-        style={{ background: colour, boxShadow: `0 0 14px ${colour}66` }}
-        initial={{ width: reduced ? `${Math.min(100, value * 100)}%` : 0 }}
-        animate={{ width: `${Math.min(100, value * 100)}%` }}
+        className="h-full rounded-r-[4px]"
+        style={{ background: colour }}
+        initial={{ width: reduced ? `${w}%` : 0 }}
+        animate={{ width: `${w}%` }}
         transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
       />
       {reference !== undefined && (
         <div
-          className="absolute top-0 h-full w-px"
-          style={{ left: `${Math.min(100, reference * 100)}%`, background: "rgba(255,255,255,0.55)" }}
-          title={`reference ${(reference * 100).toFixed(1)}%`}
+          className="absolute top-0 h-full"
+          style={{
+            left: `${Math.min(100, reference * 100)}%`,
+            width: 2,
+            background: C.text,
+            transform: "translateX(-1px)",
+          }}
+          title={`equal share: ${(reference * 100).toFixed(1)}%`}
         />
       )}
     </div>
@@ -241,9 +324,9 @@ export function Button({
   full?: boolean;
 }) {
   const styles: Record<string, React.CSSProperties> = {
-    solid: { background: C.violet, color: "#0b0a14", boxShadow: `0 8px 30px -12px ${C.violet}` },
-    ghost: { background: "rgba(255,255,255,0.05)", color: C.text, border: `1px solid ${C.line}` },
-    danger: { background: "rgba(242,102,126,0.14)", color: C.rose, border: `1px solid ${C.rose}55` },
+    solid: { background: C.accent, color: "#ffffff", border: `1px solid ${C.accent}` },
+    ghost: { background: C.panel, color: C.text, border: `1px solid ${C.lineBright}` },
+    danger: { background: C.panel, color: C.bad, border: `1px solid ${C.bad}55` },
   };
   return (
     <motion.button
@@ -252,7 +335,7 @@ export function Button({
       disabled={disabled}
       whileHover={disabled ? undefined : { y: -1 }}
       whileTap={disabled ? undefined : { y: 1 }}
-      className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition disabled:opacity-40 ${full ? "w-full" : ""}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-[15px] font-semibold transition disabled:opacity-40 ${full ? "w-full" : ""}`}
       style={styles[variant]}
     >
       {children}
@@ -267,12 +350,12 @@ export function Spinner({ label }: { label?: string }) {
       <motion.span
         aria-hidden
         className="block h-4 w-4 rounded-full border-2 border-t-transparent"
-        style={{ borderColor: `${C.violet} transparent ${C.violet} ${C.violet}` }}
+        style={{ borderColor: `${C.accent} transparent ${C.accent} ${C.accent}` }}
         animate={reduced ? {} : { rotate: 360 }}
         transition={{ duration: 0.9, repeat: Infinity, ease: "linear" }}
       />
       {label && (
-        <span className="font-mono text-xs uppercase tracking-[0.18em]" style={{ color: C.muted }}>
+        <span className="text-[13px] uppercase tracking-[0.14em]" style={{ color: C.muted, fontFamily: MONO }}>
           {label}
         </span>
       )}
@@ -280,15 +363,24 @@ export function Spinner({ label }: { label?: string }) {
   );
 }
 
-export function Empty({ title, body }: { title: string; body: string }) {
+export function Empty({ title, body, photo }: { title: string; body: string; photo?: PhotoName }) {
   return (
-    <Panel className="p-8 text-center">
-      <p className="text-base font-medium" style={{ color: C.text }}>
-        {title}
-      </p>
-      <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed" style={{ color: C.muted }}>
-        {body}
-      </p>
+    <Panel className="overflow-hidden">
+      <div className={photo ? "grid items-center gap-0 sm:grid-cols-[minmax(0,1fr)_14rem]" : ""}>
+        <div className="p-8">
+          <p className="text-[20px] leading-tight" style={{ fontFamily: DISPLAY, fontWeight: 600, color: C.text }}>
+            {title}
+          </p>
+          <p className="mt-2.5 max-w-md text-[15px] leading-[1.65]" style={{ color: C.muted }}>
+            {body}
+          </p>
+        </div>
+        {photo && (
+          <div className="relative hidden h-full min-h-[11rem] border-l sm:block" style={{ borderColor: C.line }}>
+            <Image src={`/photos/${photo}.webp`} alt="" fill sizes="14rem" className="object-cover" />
+          </div>
+        )}
+      </div>
     </Panel>
   );
 }

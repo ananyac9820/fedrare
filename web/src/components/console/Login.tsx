@@ -1,22 +1,31 @@
 "use client";
 
 import { motion } from "framer-motion";
+import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 import { api, ApiError, type Role, type User } from "@/lib/console-api";
-import { Ambience, Button, C, ParticleField, Spinner } from "./Shell";
+import { Button, C, DISPLAY, Eyebrow, MONO, Panel, Plate, Paper, Spinner } from "./Shell";
 
-const ROLE_BLURB: Record<Role, string> = {
-  hospital: "Submit labelled cases, join a training round, and see what your data earned you.",
-  clinic: "Send an image, get a diagnosis from the federated model.",
-  admin: "Every hospital, every round, the trust matrix, and the controls.",
-};
-
-const QUICK: { username: string; role: Role; label: string }[] = [
-  { username: "hospital1", role: "hospital", label: "Hospital 1" },
-  { username: "hospital2", role: "hospital", label: "Hospital 2" },
-  { username: "clinic", role: "clinic", label: "Clinic" },
-  { username: "admin", role: "admin", label: "Admin" },
+const ROLES: { role: Role; blurb: string; colour: string }[] = [
+  {
+    role: "hospital",
+    blurb: "Submit labelled cases, join a training round, and see what your data earned you.",
+    colour: C.data,
+  },
+  { role: "clinic", blurb: "Send an image, get a diagnosis from the federated model.", colour: C.cyan },
+  { role: "admin", blurb: "Every hospital, every round, the trust matrix, and the controls.", colour: C.you },
 ];
+
+const QUICK: { username: string; label: string }[] = [
+  { username: "hospital1", label: "Hospital 1" },
+  { username: "hospital2", label: "Hospital 2" },
+  { username: "clinic", label: "Clinic" },
+  { username: "admin", label: "Admin" },
+];
+
+const FIELD =
+  "w-full rounded-lg border px-4 py-3 text-[16px] outline-none transition focus:border-[#18407a]";
 
 export function Login({ onSignedIn }: { onSignedIn: (u: User) => void }) {
   const [username, setUsername] = useState("");
@@ -46,64 +55,65 @@ export function Login({ onSignedIn }: { onSignedIn: (u: User) => void }) {
   }
 
   return (
-    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden px-5 py-16">
-      <Ambience />
-      <div className="absolute inset-0 opacity-70">
-        <ParticleField density={70} />
-      </div>
+    <div className="relative min-h-dvh overflow-hidden" style={{ background: C.bg, color: C.text }}>
+      <Paper />
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="relative w-full max-w-5xl"
-      >
-        <div className="grid gap-10 lg:grid-cols-[1.1fr_minmax(0,0.9fr)] lg:gap-16">
+      <div className="relative mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+        {/* masthead */}
+        <div className="flex flex-wrap items-baseline justify-between gap-4 border-b pb-5" style={{ borderColor: C.lineBright }}>
+          <Link href="/" className="text-[22px] tracking-[-0.03em]" style={{ fontFamily: DISPLAY, fontWeight: 700 }}>
+            earn
+            <span style={{ color: C.you }}>.</span>
+            <span className="ml-3 text-[12px] uppercase tracking-[0.2em]" style={{ color: C.faint, fontFamily: MONO }}>
+              federated console
+            </span>
+          </Link>
+          <p className="text-[13px]" style={{ color: C.faint, fontFamily: MONO }}>
+            Fed-ISIC2019 · 6 hospitals · 8 diagnoses
+          </p>
+        </div>
+
+        <div className="mt-12 grid gap-12 lg:grid-cols-[1.08fr_minmax(0,0.92fr)] lg:gap-16">
           {/* the pitch */}
-          <div className="flex flex-col justify-center">
-            <p
-              className="font-mono text-[11px] uppercase tracking-[0.3em]"
-              style={{ color: C.violet }}
-            >
-              Federated console
-            </p>
-            <h1
-              className="mt-6 text-balance text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl"
-              style={{ color: C.text }}
-            >
-              Six hospitals.
-              <br />
-              One model.
-              <br />
-              <span style={{ color: C.violet }}>No shared images.</span>
-            </h1>
-            <p
-              className="mt-7 max-w-md text-pretty text-base leading-relaxed"
-              style={{ color: C.muted }}
-            >
-              Hospitals contribute what they have seen. The system weighs each one by what it can
-              show, audits the claim against its record, and never moves a patient image.
-            </p>
+          <div>
+            <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}>
+              <Eyebrow colour={C.accent}>A system that is running right now</Eyebrow>
+              <h1
+                className="mt-5 text-balance text-[44px] leading-[0.98] tracking-[-0.035em] sm:text-[60px]"
+                style={{ fontFamily: DISPLAY, fontWeight: 600 }}
+              >
+                Six hospitals.
+                <br />
+                One model.
+                <br />
+                <span style={{ color: C.accent }}>No shared images.</span>
+              </h1>
+              <p className="mt-7 max-w-lg text-[17px] leading-[1.65]" style={{ color: C.muted }}>
+                Hospitals contribute what they have seen. The system weighs each one by what it can
+                show, audits that claim against its own record, and never moves a patient image off
+                the machine it was taken on.
+              </p>
+            </motion.div>
 
-            <div className="mt-10 grid gap-3 sm:grid-cols-3">
-              {(Object.keys(ROLE_BLURB) as Role[]).map((role, i) => (
+            <div className="mt-10 grid gap-px overflow-hidden rounded-xl border" style={{ borderColor: C.line, background: C.line }}>
+              {ROLES.map(({ role, blurb, colour }, i) => (
                 <motion.div
                   key={role}
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.25 + i * 0.09, duration: 0.5 }}
-                  className="rounded-xl border p-4"
-                  style={{ borderColor: C.line, background: "rgba(255,255,255,0.02)" }}
+                  initial={{ opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.2 + i * 0.08, duration: 0.5 }}
+                  className="flex flex-wrap items-baseline gap-x-4 gap-y-1 p-5"
+                  style={{ background: C.panel }}
                 >
-                  <p
-                    className="font-mono text-[10px] uppercase tracking-[0.18em]"
-                    style={{ color: C.cyan }}
-                  >
-                    {role}
-                  </p>
-                  <p className="mt-2 text-xs leading-relaxed" style={{ color: C.muted }}>
-                    {ROLE_BLURB[role]}
-                  </p>
+                  <span className="flex items-center gap-2.5">
+                    <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: colour }} />
+                    <span className="text-[15px] font-semibold capitalize" style={{ color: C.text }}>
+                      {role}
+                    </span>
+                  </span>
+                  <span className="flex-1 text-[15px] leading-[1.6]" style={{ color: C.muted }}>
+                    {blurb}
+                  </span>
                 </motion.div>
               ))}
             </div>
@@ -111,107 +121,134 @@ export function Login({ onSignedIn }: { onSignedIn: (u: User) => void }) {
 
           {/* the form */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.97 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.15, duration: 0.5 }}
-            className="rounded-3xl border p-7 backdrop-blur-2xl sm:p-9"
-            style={{
-              borderColor: C.lineBright,
-              background: "linear-gradient(160deg, rgba(139,124,246,0.10), rgba(255,255,255,0.02))",
-            }}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           >
-            <h2 className="text-xl font-semibold" style={{ color: C.text }}>
-              Sign in
-            </h2>
-            <p className="mt-1.5 text-sm" style={{ color: C.muted }}>
-              Use a demonstration account, or your own if one was created for you.
-            </p>
-
-            <form onSubmit={submit} className="mt-7 grid gap-4">
-              <label className="grid gap-2">
-                <span
-                  className="font-mono text-[10px] uppercase tracking-[0.18em]"
-                  style={{ color: C.faint }}
-                >
-                  Username
-                </span>
-                <input
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  autoComplete="username"
-                  className="rounded-xl border px-4 py-3 text-sm outline-none transition focus:border-[#8b7cf6]"
-                  style={{ borderColor: C.line, background: "rgba(0,0,0,0.3)", color: C.text }}
-                  placeholder="hospital1"
+            <Panel className="overflow-hidden">
+              <div className="relative h-36 border-b sm:h-44" style={{ borderColor: C.line }}>
+                <Image
+                  src="/photos/molecular.webp"
+                  alt="Molecular illustration of DNA being read inside a living cell"
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 46vw"
+                  className="object-cover"
+                  style={{ objectPosition: "50% 35%" }}
                 />
-              </label>
-              <label className="grid gap-2">
-                <span
-                  className="font-mono text-[10px] uppercase tracking-[0.18em]"
-                  style={{ color: C.faint }}
-                >
-                  Password
-                </span>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete="current-password"
-                  className="rounded-xl border px-4 py-3 text-sm outline-none transition focus:border-[#8b7cf6]"
-                  style={{ borderColor: C.line, background: "rgba(0,0,0,0.3)", color: C.text }}
-                  placeholder="••••••••"
-                />
-              </label>
-
-              {error && (
-                <motion.p
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="text-sm"
-                  style={{ color: C.rose }}
-                >
-                  {error}
-                </motion.p>
-              )}
-
-              <div className="mt-2">
-                {busy ? (
-                  <Spinner label="signing in" />
-                ) : (
-                  <Button type="submit" full>
-                    Enter the console
-                  </Button>
-                )}
               </div>
-            </form>
 
-            <div className="mt-8 border-t pt-6" style={{ borderColor: C.line }}>
-              <p
-                className="font-mono text-[10px] uppercase tracking-[0.18em]"
-                style={{ color: C.faint }}
-              >
-                Demonstration accounts · password “fedrare”
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {QUICK.map((q) => (
-                  <button
-                    key={q.username}
-                    type="button"
-                    onClick={() => {
-                      setUsername(q.username);
-                      setPassword("fedrare");
-                      setError(null);
-                    }}
-                    className="rounded-full border px-3 py-1.5 text-xs transition hover:border-[#8b7cf6]"
-                    style={{ borderColor: C.line, color: C.muted }}
-                  >
-                    {q.label}
-                  </button>
-                ))}
+              <div className="p-7 sm:p-8">
+                <h2 className="text-[26px] leading-tight tracking-[-0.02em]" style={{ fontFamily: DISPLAY, fontWeight: 600 }}>
+                  Sign in
+                </h2>
+                <p className="mt-2 text-[15px] leading-[1.6]" style={{ color: C.muted }}>
+                  Use a demonstration account, or your own if one was created for you.
+                </p>
+
+                <form onSubmit={submit} className="mt-7 grid gap-5">
+                  <label className="grid gap-2">
+                    <span className="text-[13px] font-medium" style={{ color: C.text }}>
+                      Username
+                    </span>
+                    <input
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      autoComplete="username"
+                      className={FIELD}
+                      style={{ borderColor: C.lineBright, background: C.bg, color: C.text }}
+                      placeholder="hospital1"
+                    />
+                  </label>
+                  <label className="grid gap-2">
+                    <span className="text-[13px] font-medium" style={{ color: C.text }}>
+                      Password
+                    </span>
+                    <input
+                      type="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      autoComplete="current-password"
+                      className={FIELD}
+                      style={{ borderColor: C.lineBright, background: C.bg, color: C.text }}
+                      placeholder="••••••••"
+                    />
+                  </label>
+
+                  {error && (
+                    <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-[15px]" style={{ color: C.bad }}>
+                      {error}
+                    </motion.p>
+                  )}
+
+                  <div className="mt-1">
+                    {busy ? <Spinner label="signing in" /> : <Button type="submit" full>Enter the console</Button>}
+                  </div>
+                </form>
+
+                <div className="mt-8 border-t pt-6" style={{ borderColor: C.line }}>
+                  <Eyebrow>Demonstration accounts · password “fedrare”</Eyebrow>
+                  <div className="mt-3.5 flex flex-wrap gap-2">
+                    {QUICK.map((q) => (
+                      <button
+                        key={q.username}
+                        type="button"
+                        onClick={() => {
+                          setUsername(q.username);
+                          setPassword("fedrare");
+                          setError(null);
+                        }}
+                        className="rounded-lg border px-3.5 py-2 text-[14px] transition hover:border-[#18407a] hover:text-[#18407a]"
+                        style={{ borderColor: C.line, color: C.muted }}
+                      >
+                        {q.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
-            </div>
+            </Panel>
           </motion.div>
         </div>
-      </motion.div>
+
+        {/* plate strip */}
+        <div className="mt-16 border-t pt-10" style={{ borderColor: C.line }}>
+          <Eyebrow colour={C.accent}>Plates</Eyebrow>
+          <h3 className="mt-3 max-w-2xl text-[24px] leading-tight tracking-[-0.02em] sm:text-[28px]" style={{ fontFamily: DISPLAY, fontWeight: 600 }}>
+            What the system actually touches, and what it never does
+          </h3>
+          <div className="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
+            <Plate
+              name="dermoscopy"
+              alt="A dermoscopic photograph of a pigmented skin lesion"
+              caption="The input. A dermoscopy photograph — this is what a hospital uploads and what a clinic asks about."
+              priority
+            />
+            <Plate
+              name="dna"
+              alt="Space-filling model of a DNA double helix"
+              caption="What never leaves. The patient behind the image, and everything identifying about them, stays put."
+            />
+            <Plate
+              name="neurons"
+              alt="Fluorescence micrograph of a cluster of neurons"
+              caption="The model. A frozen vision network turns each image into 1,024 numbers; only the last layer is federated."
+            />
+            <Plate
+              name="culture"
+              alt="A bacterial culture grown in the shape of a double helix"
+              caption="The rare case. Two of the eight diagnoses are so uncommon that most hospitals have almost none."
+            />
+          </div>
+        </div>
+
+        <p className="mt-14 border-t pt-6 text-[13px] leading-relaxed" style={{ borderColor: C.line, color: C.faint }}>
+          Sandbox system — anything trained here is kept apart from the published study.{" "}
+          <Link href="/" className="underline underline-offset-4" style={{ color: C.muted }}>
+            Back to the research site
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }
