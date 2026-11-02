@@ -21,6 +21,10 @@ albumentations>=1.3.0
 # Dataset - Hugging Face mirror (recommended, 144 MB)
 datasets>=2.14.0
 
+# Web servers - the one-image demo (demo/server.py) and the live console (server/app.py)
+Flask>=3.0.0
+flask-cors>=4.0.0
+
 # Tests
 pytest>=7.0
 

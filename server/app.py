@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT))
 
 from flask import Flask, g, jsonify, request, send_from_directory
 from flask_cors import CORS
-from werkzeug.security import check_password_hash, generate_password_hash
+from werkzeug.security import check_password_hash
 from werkzeug.utils import secure_filename
 
 import numpy as np
@@ -39,29 +39,11 @@ app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 64 * 1024 * 1024      # a batch of images
 CORS(app, supports_credentials=True)
 
-SEED_PASSWORD = "fedrare"        # demonstration accounts; printed at startup
-ALLOWED = {".jpg", ".jpeg", ".png"}
+SEED_PASSWORD = store.SEED_PASSWORD    # the accounts themselves live in server/store.py,
+ALLOWED = {".jpg", ".jpeg", ".png"}    # so the seeder can create them without importing Flask
 
 
 # ---------------------------------------------------------------- auth plumbing
-
-def seed_accounts() -> list[dict]:
-    """Six hospitals, a clinic and an admin, created once."""
-    made = []
-    with store.db() as conn:
-        for i in range(1, 7):
-            name = f"Hospital {i}"
-            hid = store.create_hospital(conn, name)
-            store.create_user(conn, f"hospital{i}", generate_password_hash(SEED_PASSWORD),
-                              "hospital", hid, name)
-            made.append({"username": f"hospital{i}", "role": "hospital", "name": name})
-        store.create_user(conn, "clinic", generate_password_hash(SEED_PASSWORD), "clinic",
-                          None, "Riverside Clinic")
-        store.create_user(conn, "admin", generate_password_hash(SEED_PASSWORD), "admin",
-                          None, "System administrator")
-    made += [{"username": "clinic", "role": "clinic"}, {"username": "admin", "role": "admin"}]
-    return made
-
 
 def current_user():
     auth = request.headers.get("Authorization", "")
@@ -391,7 +373,7 @@ def too_large(_):
 
 def main() -> int:
     store.init()
-    accounts = seed_accounts()
+    accounts = store.seed_accounts()
     print("Live system API on http://127.0.0.1:8100")
     print(f"  seeded accounts (password '{SEED_PASSWORD}'):")
     for a in accounts:

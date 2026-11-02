@@ -108,6 +108,35 @@ def create_user(conn, username, password_hash, role, hospital_id=None, display_n
     return conn.execute("SELECT id FROM users WHERE username = ?", (username,)).fetchone()["id"]
 
 
+SEED_PASSWORD = "fedrare"        # demonstration accounts; printed when the API starts
+
+
+def seed_accounts() -> list[dict]:
+    """Six hospitals, a clinic and an admin, created once.
+
+    Lives here rather than in app.py because the seeder needs it too: running
+    `python -m server.seed_demo` on a fresh database used to fail on a foreign key, since
+    nothing had created the hospitals the submissions point at.
+    """
+    from werkzeug.security import generate_password_hash
+
+    init()
+    made = []
+    with db() as conn:
+        for i in range(1, 7):
+            name = f"Hospital {i}"
+            hid = create_hospital(conn, name)
+            create_user(conn, f"hospital{i}", generate_password_hash(SEED_PASSWORD),
+                        "hospital", hid, name)
+            made.append({"username": f"hospital{i}", "role": "hospital", "name": name})
+        create_user(conn, "clinic", generate_password_hash(SEED_PASSWORD), "clinic",
+                    None, "Riverside Clinic")
+        create_user(conn, "admin", generate_password_hash(SEED_PASSWORD), "admin",
+                    None, "System administrator")
+    return made + [{"username": "clinic", "role": "clinic"},
+                   {"username": "admin", "role": "admin"}]
+
+
 def user_by_name(conn, username):
     return conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
 

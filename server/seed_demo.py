@@ -111,7 +111,8 @@ def main() -> int:
     ap.add_argument("--clear", action="store_true", help="remove previously seeded batches first")
     args = ap.parse_args()
 
-    store.init()
+    # A fresh database has no hospitals yet, and submissions point at them.
+    store.seed_accounts()
     names = federated.class_names()
     n_classes = len(names)
     features, labels, centres = load_train()
