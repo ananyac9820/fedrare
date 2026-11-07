@@ -1,0 +1,36 @@
+%% Mermaid sources for the paper's diagrams. Rendered to PNG by
+%% scripts/make_paper_figures.py, which drives the browser's own Mermaid renderer -
+%% nothing is sent to an external service. Edit here, then re-run that script.
+%%
+%% --- FIG-ARCH : system architecture, two-column figure -----------------------------
+flowchart LR
+  subgraph H["Six real hospitals (Fed-ISIC2019) + one Indian centre"]
+    direction TB
+    H1["Hospital Clinic de Barcelona<br/>BCN · 9,930"]
+    H2["Med. Univ. Vienna<br/>HAM vidir_molemax · 3,163"]
+    H3["Med. Univ. Vienna<br/>HAM vidir_modern · 2,691"]
+    H4["Med. Univ. Vienna<br/>HAM rosendahl · 1,807"]
+    H5["MSK — institution not stated<br/>655"]
+    H6["Med. Univ. Vienna<br/>HAM vienna_dias · 351"]
+    H7["DermaCon-IN, India<br/>clinical photos · 61"]
+  end
+
+  subgraph L["On each hospital's own machine"]
+    direction TB
+    F["Frozen DenseNet-121<br/>image → 1,024 features"]
+    T["Train the 1,024→8 head<br/>50 Adam steps"]
+  end
+
+  A{{"Aggregation rule<br/>FedAvg · clipped · Krum · Multi-Krum<br/>trimmed mean · median · Camp A · EARN"}}
+  E["EARN: evidence → holders → coverage<br/>→ agreement → trust → per-class weight"]
+  B[("EarnLedger<br/>hash chain, max trust step")]
+  G["Global head"]
+  V["Held-out test set<br/>4,650 images"]
+
+  H -->|"images never leave"| L
+  L -->|"update only"| A
+  A -.->|"when the rule is EARN"| E
+  E --> B
+  A --> G
+  G --> V
+  G -->|"next round"| L

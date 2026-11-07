@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Paper diagrams</title>
+<style>
+  body { margin: 0; padding: 24px; background: #ffffff; font-family: Georgia, serif;
+         width: max-content; }
+  .fig { background: #ffffff; padding: 18px; display: inline-block; }
+  h2 { font: 600 14px system-ui; color: #555; margin: 26px 0 6px; }
+</style>
+</head>
+<body>
+
+<h2>FIG-ARCH</h2>
+<div class="fig" id="fig-arch"><pre class="mermaid">
+flowchart TB
+  H1["Barcelona<br/>BCN<br/><b>9,930</b>"]
+  H2["Vienna<br/>molemax<br/><b>3,163</b>"]
+  H3["Vienna<br/>modern<br/><b>2,691</b>"]
+  H4["Vienna<br/>rosendahl<br/><b>1,807</b>"]
+  H5["MSK<br/>not stated<br/><b>655</b>"]
+  H6["Vienna<br/>vienna_dias<br/><b>351</b>"]
+  H7["India<br/>DermaCon-IN<br/><b>61</b>"]
+  H1 & H2 & H3 & H4 & H5 & H6 & H7 --> L
+  L["<b>On each hospital's own machine &mdash; images never leave</b><br/>frozen DenseNet-121: image &rarr; 1,024 features, then train the 1,024&rarr;8 head"]
+  L -->|"update only"| A
+  A{{"one aggregation rule per run &mdash; FedAvg, clipped, Krum, Multi-Krum,<br/>trimmed mean, median, Camp A, <b>EARN</b>"}}
+  A -.->|"EARN only"| E["evidence &rarr; holders &rarr; coverage<br/>&rarr; agreement &rarr; trust &rarr; weight"]
+  E --> B[("EarnLedger<br/>max trust step")]
+  A --> G["global head"]
+  G --> V["held-out test, 4,650 images"]
+  G -->|"next round"| L
+</pre></div>
+
+<h2>FIG-ROUND</h2>
+<div class="fig" id="fig-round"><pre class="mermaid">
+flowchart TB
+  S(["client updates, round r<br/>clipped to the median norm"]) --> HO{"holder of c ?<br/>e(k,c) &gt; 19.5"}
+  HO -->|"no"| KEEP["trust unchanged"]
+  HO -->|"yes"| AG["p = clip((n(c)-1)/4, 0, 1)<br/>a = p &middot; cos(row, peers)<br/>+ (1-p) &middot; cos(row, history)"]
+  AG --> TH{"a &ge; 0.5 ?"}
+  TH -->|"yes"| UP["T += 0.1"]
+  TH -->|"no"| DN["T &times;= 0.5"]
+  UP --> W
+  DN --> W
+  KEEP --> W["w = size share + &lambda; T &middot; evidence share,<br/>capped at 50% of a row"]
+  W --> OUT(["merged head, ledger commit"])
+</pre></div>
+
+<h2>FIG-CHANNELS</h2>
+<div class="fig" id="fig-channels"><pre class="mermaid">
+flowchart LR
+  Q{{"Does this hospital<br/>really hold this<br/>rare disease?"}}
+  Q --> R1["<b>1 infer from the update</b><br/>inverted, &rho; = &minus;0.21<br/>best replacement 0.391"]
+  Q --> R2["<b>2 ask the other hospitals</b><br/>holders 6,6,3,3,5,4,3,2<br/>rarest two, specialist one"]
+  Q --> R3["<b>3 collateral damage</b><br/>rare F1 &minus;0.247,<br/>common F1 +0.010"]
+  Q --> R4["<b>4 its own past</b><br/>detects, does not protect"]
+  R1 --> B
+  R2 --> B
+  R3 --> B
+  R4 --> B["<b>all four closed</b><br/>at coverage 1 the claim<br/>cannot be verified"]
+  B --> P["attest instead:<br/>declare once, signed,<br/>immutable, then audit"]
+</pre></div>
+
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
+mermaid.initialize({
+  startOnLoad: true,
+  theme: "base",
+  themeVariables: {
+    background: "#ffffff",
+    primaryColor: "#eef3fb",
+    primaryTextColor: "#16191c",
+    primaryBorderColor: "#2a78d6",
+    lineColor: "#4b5257",
+    secondaryColor: "#fdf0e8",
+    tertiaryColor: "#f4f1ea",
+    fontFamily: "Georgia, 'Times New Roman', serif",
+    fontSize: "15px",
+  },
+  flowchart: { htmlLabels: true, curve: "basis", nodeSpacing: 42, rankSpacing: 58,
+               useMaxWidth: false, padding: 14 },
+});
+await mermaid.run();
+window.__ready = true;
+
+/** Rasterise one rendered diagram to a PNG data URL at `scale` device pixels per CSS pixel. */
+window.__png = async (id, scale = 3) => {
+  const svg = document.querySelector(`#${id} svg`);
+  const box = svg.getBoundingClientRect();
+  const w = Math.ceil(box.width), h = Math.ceil(box.height);
+  svg.setAttribute("width", w);
+  svg.setAttribute("height", h);
+  const xml = new XMLSerializer().serializeToString(svg);
+  const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
+  const img = new Image();
+  await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+  const canvas = document.createElement("canvas");
+  canvas.width = w * scale;
+  canvas.height = h * scale;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.drawImage(img, 0, 0, w, h);
+  window.__data = canvas.toDataURL("image/png").split(",")[1];
+  return { id, w, h, scale, chars: window.__data.length };
+};
+/** The base64 is far too long for one tool result, so it is read back in slices. */
+window.__slice = (from, n) => window.__data.slice(from, from + n);
+</script>
+</body>
+</html>
