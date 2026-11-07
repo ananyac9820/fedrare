@@ -22,6 +22,7 @@ import {
 import type { TabDef } from "./Console";
 import { RoundResult } from "./Hospital";
 import { ClinicTabs } from "./Clinic";
+import { Directory } from "./Directory";
 
 interface Props {
   user: User;
@@ -403,6 +404,7 @@ export function AdminTabs(props: Props): TabDef[] {
   const clinic = ClinicTabs(props);
   return [
     { id: "overview", label: "Overview", render: () => <Overview {...props} /> },
+    { id: "who", label: "Hospitals", render: () => <Directory /> },
     { id: "trust", label: "Trust matrix", render: () => <TrustMatrix /> },
     { id: "rounds", label: "Rounds", render: () => <Rounds {...props} /> },
     { id: "diagnose", label: "Diagnose", render: clinic[0].render },

@@ -33,7 +33,7 @@ from werkzeug.utils import secure_filename
 
 import numpy as np
 
-from server import federated, store
+from server import federated, hospitals as hospital_info, store
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 64 * 1024 * 1024      # a batch of images
@@ -108,17 +108,69 @@ def me():
 def meta():
     """Public: what the system knows, for the login screen and label pickers."""
     research = federated.research_head()["meta"]
+    with store.db() as conn:
+        rows = store.hospitals_with_data(conn)
     return jsonify({
         "classes": federated.class_names(),
         "rare_classes": [federated.class_names()[c] for c in federated.RARE_IDS],
+        "n_hospitals": len(rows),
+        "n_contributing": sum(1 for r in rows if r["n_images"]),
         "research_model": {
             "training": research["training"],
             "rounds": research["config"]["rounds"],
             "metrics": research["test_metrics"],
         },
-        "demo_accounts": [{"username": f"hospital{i}", "role": "hospital"} for i in range(1, 7)]
+        "demo_accounts": [{"username": f"hospital{r['id']}", "role": "hospital",
+                           "name": r["name"]} for r in rows]
                          + [{"username": "clinic", "role": "clinic"},
                             {"username": "admin", "role": "admin"}],
+    })
+
+
+@app.get("/api/hospitals")
+@require()
+def hospital_directory():
+    """Who each hospital actually is, and what it holds - measured, not asserted.
+
+    The profile half comes from server/hospitals.py and carries a provenance tag per claim;
+    the counts half is summed from what each hospital has actually submitted here.
+    """
+    names = federated.class_names()
+    n_classes = len(names)
+    out = []
+    with store.db() as conn:
+        rows = store.hospitals_with_data(conn)
+        latest = store.latest_round(conn)
+        trust_by_hospital = {}
+        if latest:
+            for c in store.round_contributions(conn, latest["id"]):
+                trust_by_hospital[c["hospital_id"]] = json.loads(c["trust"])
+        for row in rows:
+            counts = [0] * n_classes
+            for sub in store.hospital_submissions(conn, row["id"]):
+                for k, v in json.loads(sub["counts"]).items():
+                    counts[int(k)] += int(v)
+            profile = hospital_info.profile(row["id"]) or {}
+            held = sum(counts)
+            out.append({
+                "id": row["id"],
+                "name": row["name"],
+                "display": hospital_info.display_name(row["id"], row["name"]),
+                "profile": {k: v for k, v in profile.items() if k != "provenance"},
+                "provenance": profile.get("provenance", {}),
+                "n_images": held,
+                "n_submissions": row["n_submissions"],
+                "counts": {names[i]: counts[i] for i in range(n_classes)},
+                "holder_of": [names[i] for i in range(n_classes)
+                              if counts[i] > federated.HOLDER_TAU],
+                "trust": trust_by_hospital.get(row["id"], {}),
+            })
+    return jsonify({
+        "classes": names,
+        "rare_classes": [names[c] for c in federated.RARE_IDS],
+        "holder_threshold": int(federated.HOLDER_TAU + 0.5),
+        "hospitals": out,
+        "excluded_from_india": hospital_info.DERMACON_EXCLUDED,
     })
 
 

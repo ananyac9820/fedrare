@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api, ApiError, type Role, type User } from "@/lib/console-api";
 import { Button, C, DISPLAY, Eyebrow, MONO, Panel, Plate, Paper, Spinner } from "./Shell";
 
@@ -19,7 +19,8 @@ const ROLES: { role: Role; blurb: string; colour: string }[] = [
 
 const QUICK: { username: string; label: string }[] = [
   { username: "hospital1", label: "Hospital 1" },
-  { username: "hospital2", label: "Hospital 2" },
+  { username: "hospital3", label: "Hospital 3" },
+  { username: "hospital7", label: "India" },
   { username: "clinic", label: "Clinic" },
   { username: "admin", label: "Admin" },
 ];
@@ -28,6 +29,13 @@ const FIELD =
   "w-full rounded-lg border px-4 py-3 text-[16px] outline-none transition focus:border-[#18407a]";
 
 export function Login({ onSignedIn }: { onSignedIn: (u: User) => void }) {
+  const [counts, setCounts] = useState<{ n: number; classes: number } | null>(null);
+  useEffect(() => {
+    api
+      .meta()
+      .then((m) => setCounts({ n: m.n_hospitals, classes: m.classes.length }))
+      .catch(() => setCounts(null));
+  }, []);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -69,7 +77,7 @@ export function Login({ onSignedIn }: { onSignedIn: (u: User) => void }) {
             </span>
           </Link>
           <p className="text-[13px]" style={{ color: C.faint, fontFamily: MONO }}>
-            Fed-ISIC2019 · 6 hospitals · 8 diagnoses
+            {counts ? `${counts.n} hospitals · ${counts.classes} diagnoses` : "Fed-ISIC2019"}
           </p>
         </div>
 
@@ -92,6 +100,11 @@ export function Login({ onSignedIn }: { onSignedIn: (u: User) => void }) {
                 Hospitals contribute what they have seen. The system weighs each one by what it can
                 show, audits that claim against its own record, and never moves a patient image off
                 the machine it was taken on.
+              </p>
+              <p className="mt-4 max-w-lg text-[15px] leading-[1.65]" style={{ color: C.faint }}>
+                Six is the real hospital split of Fed-ISIC2019. A seventh has since joined —
+                Indian clinical photography rather than dermoscopy — and it does not look like the
+                others. What the system does about that is the most interesting thing on here.
               </p>
             </motion.div>
 

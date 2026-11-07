@@ -13,6 +13,7 @@ import {
 } from "@/lib/console-api";
 import { Button, C, DISPLAY, Empty, Eyebrow, Meter, MONO, Panel, Plate, SectionHead, Spinner, Stat } from "./Shell";
 import type { TabDef } from "./Console";
+import { MyHospital } from "./Directory";
 
 interface Props {
   user: User;
@@ -592,6 +593,7 @@ function History() {
 
 export function HospitalTabs(props: Props): TabDef[] {
   return [
+    { id: "me", label: "My hospital", render: () => <MyHospital hospitalId={props.user.hospital_id} /> },
     { id: "submit", label: "Submit cases", render: () => <Submit {...props} /> },
     { id: "train", label: "Train", render: () => <Train {...props} /> },
     { id: "standing", label: "Trust & influence", render: () => <Standing {...props} /> },

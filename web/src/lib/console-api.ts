@@ -104,7 +104,14 @@ async function request<T>(path: string, init: RequestInit = {}, ms = 120000): Pr
 }
 
 export const api = {
-  meta: () => request<{ classes: string[]; rare_classes: string[]; demo_accounts: { username: string; role: Role }[] }>("/api/meta"),
+  meta: () =>
+    request<{
+      classes: string[];
+      rare_classes: string[];
+      n_hospitals: number;
+      n_contributing: number;
+      demo_accounts: { username: string; role: Role; name?: string }[];
+    }>("/api/meta"),
 
   login: async (username: string, password: string) => {
     const out = await request<{ token: string; user: User }>("/api/login", {
@@ -176,7 +183,43 @@ export const api = {
       "/api/admin/trust",
     ),
 
+  hospitals: () => request<Directory>("/api/hospitals"),
+
   adminReset: () => request<{ ok: boolean; note: string }>("/api/admin/reset", { method: "POST" }),
 };
+
+export interface HospitalProfile {
+  centre: number | null;
+  code: string;
+  institution: string | null;
+  department: string | null;
+  city: string | null;
+  country: string | null;
+  source_dataset: string;
+  modality: string;
+  images_in_source: number;
+  note: string;
+}
+
+export interface HospitalEntry {
+  id: number;
+  name: string;
+  display: string;
+  profile: Partial<HospitalProfile>;
+  provenance: Record<string, string>;
+  n_images: number;
+  n_submissions: number;
+  counts: Record<string, number>;
+  holder_of: string[];
+  trust: Record<string, number>;
+}
+
+export interface Directory {
+  classes: string[];
+  rare_classes: string[];
+  holder_threshold: number;
+  hospitals: HospitalEntry[];
+  excluded_from_india: Record<string, string>;
+}
 
 export const pct = (x: number, digits = 1) => `${(100 * x).toFixed(digits)}%`;
