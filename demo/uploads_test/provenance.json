@@ -1,0 +1,125 @@
+{
+  "why": "Images from outside Fed-ISIC2019, for testing the demo's upload path. ISIC 2020 is a different challenge cohort to the ISIC 2019 data this project trains on; the Wikimedia images are not ISIC-derived at all.",
+  "images": [
+    {
+      "file": "wiki_Cherry_hemangioma.png",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File%3ACherry%20hemangioma.png",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/97/Cherry_hemangioma.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "licence": "CC BY 4.0",
+      "attribution": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Quleken&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Quleken (page does not exist)\">Quleken</a>",
+      "stated_diagnosis": "Cherry haemangioma (vascular)",
+      "bytes": 2716850
+    },
+    {
+      "file": "wiki_Dermatoscopy_Angioma.jpg",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File%3ADermatoscopy%20Angioma.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/89/Dermatoscopy_Angioma.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Ptschandl&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Ptschandl (page does not exist)\">Philipp Tschandl</a>",
+      "stated_diagnosis": "Angioma (vascular)",
+      "bytes": 165542
+    },
+    {
+      "file": "wiki_Dermatoscopy_Nevus_Reticular.jpg",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File%3ADermatoscopy%20Nevus%20Reticular.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Dermatoscopy_Nevus_Reticular.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Ptschandl&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Ptschandl (page does not exist)\">Philipp Tschandl</a>",
+      "stated_diagnosis": "Melanocytic nevus",
+      "bytes": 166326
+    },
+    {
+      "file": "wiki_Dermatoscopy_SebK.jpg",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File%3ADermatoscopy%20SebK.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Dermatoscopy_SebK.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Ptschandl&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Ptschandl (page does not exist)\">Philipp Tschandl</a>",
+      "stated_diagnosis": "Seborrhoeic keratosis",
+      "bytes": 152960
+    },
+    {
+      "file": "wiki_Dermoscopy_nodular_basal_cell_carcinoma.jpg",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File%3ADermoscopy%20nodular%20basal%20cell%20carcinoma.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Dermoscopy_nodular_basal_cell_carcinoma.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "<a href=\"https://en.wikipedia.org/wiki/User:David.moreno72\" class=\"extiw\" title=\"w:User:David.moreno72\">David.moreno72</a>",
+      "stated_diagnosis": "Basal cell carcinoma",
+      "bytes": 558832
+    },
+    {
+      "file": "wiki_Superficial_spreading_melanoma_in_situ_on_dermoscopy.jpg",
+      "source": "Wikimedia Commons",
+      "page": "https://commons.wikimedia.org/wiki/File%3ASuperficial%20spreading%20melanoma%20in%20situ%20on%20dermoscopy.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Superficial_spreading_melanoma_in_situ_on_dermoscopy.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "licence": "CC BY 4.0",
+      "attribution": "<p>Juliana Casagrande Tavoloni Braga, Mariana Petaccia Macedo, Clovis Pinto, Jo\u00e3o Duprat, Maria\n</p>\nDirlei Begnami, Giovanni Pellacani, Gisele Gargantini Rezze",
+      "stated_diagnosis": "Melanoma in situ",
+      "bytes": 103570
+    },
+    {
+      "file": "isic2020_ISIC_3744503.jpg",
+      "source": "ISIC Archive, collection 70 (Challenge 2020: Training)",
+      "page": "https://api.isic-archive.com/api/v2/images/ISIC_3744503/",
+      "url": "https://isic-archive.s3.amazonaws.com/images/ISIC_3744503.jpg",
+      "licence": "CC-BY",
+      "attribution": "Memorial Sloan Kettering Cancer Center",
+      "stated_diagnosis": "Benign",
+      "bytes": 1525363
+    },
+    {
+      "file": "isic2020_ISIC_2811886.jpg",
+      "source": "ISIC Archive, collection 70 (Challenge 2020: Training)",
+      "page": "https://api.isic-archive.com/api/v2/images/ISIC_2811886/",
+      "url": "https://isic-archive.s3.amazonaws.com/images/ISIC_2811886.jpg",
+      "licence": "CC-BY",
+      "attribution": "Memorial Sloan Kettering Cancer Center",
+      "stated_diagnosis": "Seborrheic keratosis",
+      "bytes": 502847
+    },
+    {
+      "file": "isic2020_ISIC_7084553.jpg",
+      "source": "ISIC Archive, collection 70 (Challenge 2020: Training)",
+      "page": "https://api.isic-archive.com/api/v2/images/ISIC_7084553/",
+      "url": "https://isic-archive.s3.amazonaws.com/images/ISIC_7084553.jpg",
+      "licence": "CC-BY",
+      "attribution": "Memorial Sloan Kettering Cancer Center",
+      "stated_diagnosis": "Melanoma Invasive",
+      "bytes": 719624
+    },
+    {
+      "file": "isic2020_ISIC_1533305.jpg",
+      "source": "ISIC Archive, collection 70 (Challenge 2020: Training)",
+      "page": "https://api.isic-archive.com/api/v2/images/ISIC_1533305/",
+      "url": "https://isic-archive.s3.amazonaws.com/images/ISIC_1533305.jpg",
+      "licence": "CC-BY",
+      "attribution": "Memorial Sloan Kettering Cancer Center",
+      "stated_diagnosis": "Benign",
+      "bytes": 1364816
+    },
+    {
+      "file": "isic2020_ISIC_0192893.jpg",
+      "source": "ISIC Archive, collection 70 (Challenge 2020: Training)",
+      "page": "https://api.isic-archive.com/api/v2/images/ISIC_0192893/",
+      "url": "https://isic-archive.s3.amazonaws.com/images/ISIC_0192893.jpg",
+      "licence": "CC-BY",
+      "attribution": "Memorial Sloan Kettering Cancer Center",
+      "stated_diagnosis": "Nevus",
+      "bytes": 382543
+    },
+    {
+      "file": "isic2020_ISIC_4042490.jpg",
+      "source": "ISIC Archive, collection 70 (Challenge 2020: Training)",
+      "page": "https://api.isic-archive.com/api/v2/images/ISIC_4042490/",
+      "url": "https://isic-archive.s3.amazonaws.com/images/ISIC_4042490.jpg",
+      "licence": "CC-BY",
+      "attribution": "Memorial Sloan Kettering Cancer Center",
+      "stated_diagnosis": "Benign",
+      "bytes": 1551723
+    }
+  ]
+}

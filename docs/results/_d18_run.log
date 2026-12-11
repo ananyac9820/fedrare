@@ -1,0 +1,55 @@
+C:\Users\anany\AppData\Roaming\Python\Python314\site-packages\triton\windows_utils.py:425: UserWarning: Failed to find CUDA. Install CUDA Toolkit (https://developer.nvidia.com/cuda-downloads) or set CUDA_HOME / CUDA_PATH environment variable.
+  warnings.warn("Failed to find CUDA."
+D18 | FLTrust sweep | rare root examples (0, 1, 2, 5, 10, 20, 50) | 40 rounds
+  r=0   none  done (416s)
+  r=0   A1    done (681s)
+  r=1   none  done (1024s)
+  r=1   A1    done (1957s)
+  r=2   none  done (2274s)
+  r=2   A1    done (2680s)
+  r=5   none  done (3087s)
+  r=5   A1    done (3411s)
+  r=10  none  done (3871s)
+  r=10  A1    done (4012s)
+  r=20  none  done (4242s)
+  r=20  A1    done (4765s)
+  r=50  none  done (4944s)
+  r=50  A1    done (5170s)
+
+======================================================================================
+D18 - FLTrust under A1, as the server's rare-class examples increase
+======================================================================================
+
+   rare root  root size  FLTrust rare recall  FedAvg rare recall  FLTrust bal acc
+           0         60               0.0000              0.4361           0.2971
+           1         62               0.1337              0.4051           0.2962
+           2         64               0.6738              0.4202           0.3818
+           5         70               0.6786              0.4138           0.4122
+          10         80               0.2472              0.4557           0.3771
+          20        100               0.2864              0.4175           0.4066
+          50        160               0.2999              0.4083           0.4320
+
+  no attack, for reference:
+           0                          0.0909              0.4897           0.2597
+           1                          0.3844              0.4712           0.3935
+           2                          0.4104              0.4959           0.3964
+           5                          0.2421              0.5079           0.3614
+          10                          0.3343              0.5276           0.3934
+          20                          0.3146              0.4995           0.4116
+          50                          0.3153              0.4995           0.4352
+
+  per-class protection under A1 (ok = recall within 0.1 of no-attack)
+    r     c0   c1   c2   c3   c4   c5*  c6*  c7 
+    0     --    ok    --    ok    ok    --    --    FAIL
+    1     FAIL  ok    FAIL  FAIL  --    FAIL  FAIL  FAIL
+    2     FAIL  ok    FAIL  FAIL  --    ok    ok    --  
+    5     ok    ok    FAIL  FAIL  --    --    ok    FAIL
+    10    ok    ok    ok    ok    --    --    ok    ok  
+    20    ok    ok    ok    ok    --    ok    ok    ok  
+    50    ok    ok    ok    ok    ok    --    ok    ok  
+    (* = rare class; -- = not learned even without attack, so not scorable)
+  HEADLINE - rare examples the server needs before both rare classes are protected: 2
+  supports the boundary claim: False
+  refutes the boundary claim:  False
+
+wrote docs\results\fltrust_sweep.json

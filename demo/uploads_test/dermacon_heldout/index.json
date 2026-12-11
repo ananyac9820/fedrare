@@ -1,0 +1,100 @@
+{
+  "what": "DermaCon-IN held-out test images - never seen in training",
+  "selection": "the first two of each class in dataset order; the model was not consulted",
+  "classes": [
+    "Infectious Disorders",
+    "Inflammatory Disorders",
+    "Keratanisation Disorders",
+    "Neoplasms and tumors",
+    "Other skin disorders",
+    "Pigmentary Disorders",
+    "Skin Appendages Disorders"
+  ],
+  "warning": "these are Indian CLINICAL photographs with 7 DermaCon classes; the live demo serves the Fed-ISIC2019 model, which only knows 8 dermoscopy classes. Its predictions on these images are in the wrong label space.",
+  "images": [
+    {
+      "file": "Infectious_Disorders__IMG_0017.jpg",
+      "true_class": "Infectious Disorders",
+      "original_name": "IMG_0017.jpg",
+      "megapixels": 0.53
+    },
+    {
+      "file": "Infectious_Disorders__IMG_0019.jpg",
+      "true_class": "Infectious Disorders",
+      "original_name": "IMG_0019.jpg",
+      "megapixels": 0.48
+    },
+    {
+      "file": "Inflammatory_Disorders__IMG_0044.jpg",
+      "true_class": "Inflammatory Disorders",
+      "original_name": "IMG_0044.jpg",
+      "megapixels": 0.23
+    },
+    {
+      "file": "Inflammatory_Disorders__IMG_0127.jpg",
+      "true_class": "Inflammatory Disorders",
+      "original_name": "IMG_0127.jpg",
+      "megapixels": 0.58
+    },
+    {
+      "file": "Keratanisation_Disorders__IMG_1286.jpg",
+      "true_class": "Keratanisation Disorders",
+      "original_name": "IMG_1286.jpg",
+      "megapixels": 0.95
+    },
+    {
+      "file": "Keratanisation_Disorders__IMG_20230831_130015_1_1.jpg",
+      "true_class": "Keratanisation Disorders",
+      "original_name": "IMG_20230831_130015_1_1.jpg",
+      "megapixels": 0.45
+    },
+    {
+      "file": "Neoplasms_and_tumors__IMG_0166.jpg",
+      "true_class": "Neoplasms and tumors",
+      "original_name": "IMG_0166.jpg",
+      "megapixels": 1.22
+    },
+    {
+      "file": "Neoplasms_and_tumors__IMG_2019_1.jpg",
+      "true_class": "Neoplasms and tumors",
+      "original_name": "IMG_2019_1.jpg",
+      "megapixels": 0.5
+    },
+    {
+      "file": "Other_skin_disorders__IMG_0084.jpg",
+      "true_class": "Other skin disorders",
+      "original_name": "IMG_0084.jpg",
+      "megapixels": 0.1
+    },
+    {
+      "file": "Other_skin_disorders__IMG_0180.jpg",
+      "true_class": "Other skin disorders",
+      "original_name": "IMG_0180.jpg",
+      "megapixels": 0.42
+    },
+    {
+      "file": "Pigmentary_Disorders__IMG_0090.jpg",
+      "true_class": "Pigmentary Disorders",
+      "original_name": "IMG_0090.jpg",
+      "megapixels": 0.07
+    },
+    {
+      "file": "Pigmentary_Disorders__IMG_0123.jpg",
+      "true_class": "Pigmentary Disorders",
+      "original_name": "IMG_0123.jpg",
+      "megapixels": 0.32
+    },
+    {
+      "file": "Skin_Appendages_Disorders__IMG_0540.jpg",
+      "true_class": "Skin Appendages Disorders",
+      "original_name": "IMG_0540.jpg",
+      "megapixels": 0.65
+    },
+    {
+      "file": "Skin_Appendages_Disorders__IMG_0904.jpg",
+      "true_class": "Skin Appendages Disorders",
+      "original_name": "IMG_0904.jpg",
+      "megapixels": 0.19
+    }
+  ]
+}

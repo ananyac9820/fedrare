@@ -1,0 +1,43 @@
+C:\Users\anany\AppData\Roaming\Python\Python314\site-packages\triton\windows_utils.py:425: UserWarning: Failed to find CUDA. Install CUDA Toolkit (https://developer.nvidia.com/cuda-downloads) or set CUDA_HOME / CUDA_PATH environment variable.
+  warnings.warn("Failed to find CUDA."
+D16 | floor 0.5 | 100 rounds | seeds (42, 43, 44)
+  s1 / floor off / none done (4403s)
+  s1 / floor off / A1   done (5671s)
+  s1 / floor off / A2   done (5858s)
+  s1 / floor off / A3   done (6169s)
+  s1 / floor off / A2s  done (6462s)
+  s1 / floor on  / none done (6702s)
+  s1 / floor on  / A1   done (7200s)
+  s1 / floor on  / A2   done (7537s)
+  s1 / floor on  / A3   done (7723s)
+  s1 / floor on  / A2s  done (7934s)
+  s2 / floor off / none done (8187s)
+  s2 / floor off / A1   done (8442s)
+  s2 / floor off / A2   done (8684s)
+  s2 / floor off / A3   done (9347s)
+  s2 / floor off / A2s  done (10673s)
+  s2 / floor on  / none done (11339s)
+  s2 / floor on  / A1   done (12068s)
+  s2 / floor on  / A2   done (27174s)
+  s2 / floor on  / A3   done (27432s)
+  s2 / floor on  / A2s  done (28184s)
+
+  long-horizon check: S2, no attack, 200 rounds, seed 42
+    floor off specialist weight 0.500 | rare F1 0.3108 | rare recall 0.4510
+    floor on  specialist weight 0.500 | rare F1 0.3126 | rare recall 0.4601
+
+============================================================================
+  NOT MET  1. reduces capture on S2 where there is something to reduce
+  met      2. never increases an attacker's capture by more than 0.01
+  met      3. costs the honest case nothing
+  met      4. inert on S1, where peers are plentiful
+
+D16 -> NOT MET
+  the floor does not clear its conditions; see which one failed
+============================================================================
+
+  S2 attacker capture, floor off -> floor on:
+    A1   0.263 -> 0.037  (reduction +0.226)  (seen in R10)
+    A2   0.331 -> 0.176  (reduction +0.155)
+    A3   0.021 -> 0.021  (reduction +0.000)
+    A2s  0.500 -> 0.500  (reduction +0.000)
